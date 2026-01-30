@@ -24,7 +24,7 @@ class TrainModelView(APIView):
         # 2. Strategic Pre-Training (1h foundational patterns)
         if timeframe != '1h':
              print("Archiving 1h context for foundational patterns...")
-             DataService.fetch_and_store(symbol, '1h', period='730d')
+             DataService.fetch_and_store(symbol, '1h', period='2y')
 
         # 3. Execute Training
         result = TrainingService.train_model(symbol, timeframe, basket=basket)

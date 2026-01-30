@@ -28,6 +28,9 @@ class DataService:
                  if period not in ['1d', '5d', '1mo', '60d']: period = '59d'
             elif timeframe in ['60m', '1h']:
                  if period not in ['1d', '5d', '1mo', '1y', '2y']: period = '729d'
+            elif timeframe == '1d':
+                 # For 1d, suggest 1y or 2y if not specified, to get enough data for patterns
+                 if period == '1mo' or period == '10d': period = '2y'
 
             try:
                 df = ticker.history(period=period, interval=timeframe)

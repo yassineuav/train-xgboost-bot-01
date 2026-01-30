@@ -18,8 +18,10 @@ class OptionsSignalView(APIView):
             return Response({"error": "Symbol and timeframe required"}, status=status.HTTP_400_BAD_REQUEST)
 
         # 1. Get ML Prediction
-        # Ensure fresh data (PredictionService handles this but we need ATR for options math)
-        DataService.fetch_and_store(symbol, timeframe, period="10d")
+        # Ensure fresh data (PredictionService needs ~50-100 candles)
+        # For 1d, 10d is not enough. For 1h/15m it is.
+        fetch_period = "2y" if timeframe == '1d' else "1mo"
+        DataService.fetch_and_store(symbol, timeframe, period=fetch_period)
         
         pred_result = PredictionService.predict(symbol, timeframe)
         if pred_result.get("status") == "error":
