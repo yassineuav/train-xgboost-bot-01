@@ -24,8 +24,8 @@ class TrainingService:
         print(f"Aggregating Market Basket: {symbols} for {timeframe}...")
         
         for sym in symbols:
-            # Fetch from archive (limit 10k to get deep history if it exists)
-            df_sym = DataService.get_data_as_df(sym, timeframe, limit=10000)
+            # Fetch from archive (limit 100k to get deep history if it exists)
+            df_sym = DataService.get_data_as_df(sym, timeframe, limit=100000)
             if not df_sym.empty and len(df_sym) > 200:
                 print(f"Generating features for {sym}...")
                 try:

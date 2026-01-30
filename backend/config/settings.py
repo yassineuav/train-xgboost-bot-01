@@ -11,9 +11,17 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
 from pathlib import Path
+import environ
+import os
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
+# Initialize environment variables
+env = environ.Env(
+    DJANGO_DEBUG=(bool, True),
+    DJANGO_DATABASE_URL=(str, 'sqlite:///db.sqlite3'),
+)
+# Read .env file
 BASE_DIR = Path(__file__).resolve().parent.parent
+environ.Env.read_env(os.path.join(BASE_DIR, '.env'))
 
 
 # Quick-start development settings - unsuitable for production
@@ -23,7 +31,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-)8p=w(%6*@q085iuqlkd-t20sfyr(&=2ie*$@s&-gyt)z4l=f0'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = env('DJANGO_DEBUG')
 
 ALLOWED_HOSTS = ['*']
 
@@ -82,14 +90,16 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-        'OPTIONS': {
-            'timeout': 20,  # Increase timeout to 20 seconds to avoid 'database is locked'
-        }
-    }
+    'default': env.db('DJANGO_DATABASE_URL')
 }
+DATABASES['default']['OPTIONS'] = {
+    'timeout': 20,
+}
+
+# Alpaca API Configuration
+ALPACA_API_KEY = env('ALPACA_API_KEY', default='')
+ALPACA_SECRET_KEY = env('ALPACA_SECRET_KEY', default='')
+ALPACA_BASE_URL = env('ALPACA_BASE_URL', default='https://paper-api.alpaca.markets')
 
 
 

@@ -1,4 +1,16 @@
 services:
+  db:
+    image: postgres:15-alpine
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=justfine
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    ports:
+      - "5432:5432"
+    restart: always
+
   backend:
     build:
       context: ./backend
@@ -8,6 +20,12 @@ services:
       - ./backend:/app
     environment:
       - PYTHONUNBUFFERED=1
+      - DJANGO_DATABASE_URL=postgres://postgres:postgres@db:5432/justfine
+      - ALPACA_API_KEY=PKH5C5ZCGLFU54EDRZZ5
+      - ALPACA_SECRET_KEY=hA4bxzP7HxXdQJQBSKHBKjbsdhdZHUpiLrskb2gK
+      - ALPACA_BASE_URL=https://paper-api.alpaca.markets
+    depends_on:
+      - db
     restart: always
 
   frontend:
@@ -20,7 +38,10 @@ services:
       - /app/node_modules
       - /app/.next
     environment:
-      - NEXT_PUBLIC_API_URL=http://76.13.31.12:8000
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
     depends_on:
       - backend
     restart: always
+
+volumes:
+  postgres_data:

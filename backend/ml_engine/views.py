@@ -11,14 +11,17 @@ class TrainModelView(APIView):
         timeframe = request.data.get('timeframe', '5m')
         use_basket = request.data.get('use_basket', False)
         
-        # 1. Advanced Data Acquisition
+        # 1. Advanced Data Acquisition (Deep Archive)
         if use_basket:
             print("Fetching correlated market basket for deep training...")
             DataService.fetch_market_basket(timeframe, base_symbol=symbol)
             basket = [symbol, 'QQQ', 'IWM', 'DIA', 'VIX']
         else:
-            # Persistent archive fetch for single symbol
-            DataService.fetch_and_store(symbol, timeframe, period="60d")
+            # Persistent deep archive fetch for single symbol
+            # We fetch 1 year of data if it doesn't exist
+            DataService.fetch_deep_history(symbol, timeframe, days=365)
+            # Then we sync the most recent gaps from yfinance
+            DataService.fetch_and_store(symbol, timeframe, period="1mo")
             basket = None
 
         # 2. Strategic Pre-Training (1h foundational patterns)
